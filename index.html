@@ -154,6 +154,23 @@
 
       .item:nth-child(even) .rank { background: var(--green); }
 
+      .item.required { border: 3px solid var(--red); border-top-width: 6px; }
+
+      .required-badge {
+        align-self: flex-start;
+        margin-bottom: 0.5rem;
+        padding: 0.2rem 0.7rem;
+        border-radius: 999px;
+        background: var(--red);
+        color: #fff;
+        font-size: 0.8rem;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      .btn + .btn { margin-top: 0.5rem; }
+
       .btn {
         display: inline-flex;
         align-items: center;
@@ -247,6 +264,17 @@
           description: "RGB-kabel med medföljande kontroller.",
           price: 839,
           link: "https://www.inet.se/produkt/7000493/lian-li-strimer-wireless-24pin-medfoljande-kontroller"
+        },
+        {
+          emoji: "🔌",
+          name: "2x Kolink 1-2 Fan PWM Splitter Cable & Kolink ARGB 1-2 Splitter Cable",
+          description: "Splitterkablar för fläktar och ARGB. 2 st PWM-splitter à 39 kr (78 kr) + ARGB-splitter 49 kr.",
+          price: 127,
+          required: true,
+          links: [
+            { label: "PWM-splitter (2 st) 🎁", url: "https://www.webhallen.com/se/product/364029-Kolink-1-2-Fan-PWM-Splitter-Cable" },
+            { label: "ARGB-splitter 🎁", url: "https://www.webhallen.com/se/product/364032-Kolink-ARGB-1-2-Splitter-Cable-30cm" }
+          ]
         }
       ];
       // ========================================
@@ -255,14 +283,18 @@
         new Intl.NumberFormat("sv-SE", { style: "currency", currency: "SEK", maximumFractionDigits: 0 }).format(p);
 
       const list = document.getElementById("wishlist");
-      wishes.forEach((w, i) => {
+      let rankNo = 0;
+      wishes.forEach((w) => {
         const li = document.createElement("li");
-        li.className = "item";
+        li.className = w.required ? "item required" : "item";
 
         const rank = document.createElement("span");
-        rank.className = "rank";
-        rank.textContent = "#" + (i + 1);
-        rank.title = "Prioritet " + (i + 1);
+        if (!w.required) {
+          rankNo++;
+          rank.className = "rank";
+          rank.textContent = "#" + rankNo;
+          rank.title = "Prioritet " + rankNo;
+        }
 
         const price = document.createElement("span");
         price.className = "price";
@@ -279,14 +311,26 @@
         const p = document.createElement("p");
         p.textContent = w.description;
 
-        const a = document.createElement("a");
-        a.className = "btn";
-        a.href = w.link;
-        a.target = "_blank";
-        a.rel = "noopener noreferrer";
-        a.textContent = "Se önskan 🎁";
+        const links = w.links || [{ label: "Se önskan 🎁", url: w.link }];
+        const buttons = links.map((l) => {
+          const a = document.createElement("a");
+          a.className = "btn";
+          a.href = l.url;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.textContent = l.label;
+          return a;
+        });
 
-        li.append(rank, price, emoji, h2, p, a);
+        if (!w.required) li.append(rank);
+        li.append(price, emoji);
+        if (w.required) {
+          const badge = document.createElement("span");
+          badge.className = "required-badge";
+          badge.textContent = "⚠️ Krävs";
+          li.append(badge);
+        }
+        li.append(h2, p, ...buttons);
         list.appendChild(li);
       });
 
